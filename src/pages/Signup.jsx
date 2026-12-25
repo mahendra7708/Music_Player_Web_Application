@@ -8,10 +8,12 @@ function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleSignup(e) {
+  async function handleSignup(e) {
     e.preventDefault();
 
+    const cleanName = name.trim();
     const cleanEmail = email.trim().toLowerCase();
 
     if (password.length < 6) {
@@ -19,13 +21,37 @@ function Signup() {
       return;
     }
 
-    // Save credentials using the same keys as Login.jsx
-    localStorage.setItem("tunewaveName", name.trim());
-    localStorage.setItem("tunewaveEmail", cleanEmail);
-    localStorage.setItem("tunewavePassword", password);
+    try {
+      setLoading(true);
 
-    alert("Signup successful! Please log in.");
-    navigate("/login", { replace: true });
+      const response = await fetch("http://127.0.0.1:5000/api/signup", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          password: password
+        })
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("Signup successful! Please log in.");
+        navigate("/login", { replace: true });
+      } else {
+        alert(data.message || data.error || "Signup failed.");
+      }
+
+    } catch (error) {
+      console.error("Signup error:", error);
+      alert("Unable to connect to the server. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -60,7 +86,9 @@ function Signup() {
           required
         />
 
-        <button type="submit">Sign Up</button>
+        <button type="submit" disabled={loading}>
+          {loading ? "Creating Account..." : "Sign Up"}
+        </button>
 
         <p>
           Already have an account? <Link to="/login">Login</Link>

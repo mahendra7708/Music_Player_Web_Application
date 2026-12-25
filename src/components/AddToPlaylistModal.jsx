@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function AddToPlaylistModal({
   song,
@@ -8,10 +8,16 @@ function AddToPlaylistModal({
   onCreate,
   onClose,
 }) {
-  const [selectedPlaylistId, setSelectedPlaylistId] = useState(
-    playlists[0]?.id || ""
-  );
+  const [selectedPlaylistId, setSelectedPlaylistId] = useState("");
   const [newPlaylistName, setNewPlaylistName] = useState("");
+
+  useEffect(() => {
+    if (playlists.length > 0) {
+      setSelectedPlaylistId(String(playlists[0].id));
+    } else {
+      setSelectedPlaylistId("");
+    }
+  }, [playlists]);
 
   if (!song) return null;
 
@@ -21,7 +27,7 @@ function AddToPlaylistModal({
       return;
     }
 
-    onAdd?.(selectedPlaylistId, song);
+    onAdd?.(Number(selectedPlaylistId), song);
   }
 
   function handleCreate() {
@@ -55,6 +61,7 @@ function AddToPlaylistModal({
         </button>
 
         <h2 id="playlist-modal-title">Add to Playlist</h2>
+
         <p>
           Song: <strong>{song.title}</strong>
         </p>
@@ -71,6 +78,7 @@ function AddToPlaylistModal({
           }
         >
           <option value="">Select a playlist</option>
+
           {playlists.map((playlist) => (
             <option key={playlist.id} value={playlist.id}>
               {playlist.name}

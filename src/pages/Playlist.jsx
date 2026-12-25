@@ -9,6 +9,7 @@ function Playlist({
   onFavorite,
   onAddToPlaylist,
   onRemoveFromPlaylist,
+  onDeletePlaylist,
 }) {
   return (
     <main className="page-container">
@@ -23,7 +24,16 @@ function Playlist({
 
         return (
           <section className="playlist-section" key={playlist.id}>
-            <h2>{playlist.name}</h2>
+            <div className="playlist-header">
+              <h2>{playlist.name}</h2>
+
+              <button
+                type="button"
+                onClick={() => onDeletePlaylist?.(playlist.id)}
+              >
+                Delete Playlist
+              </button>
+            </div>
 
             {playlistSongs.length === 0 ? (
               <p>No songs in this playlist yet.</p>
@@ -54,10 +64,9 @@ function Playlist({
 
                     <button
                       type="button"
-                      onClick={() => onRemoveFromPlaylist?.(
-                        playlist.id,
-                        song.id
-                      )}
+                      onClick={() =>
+                        onRemoveFromPlaylist?.(playlist.id, song.id)
+                      }
                     >
                       Remove
                     </button>
@@ -72,6 +81,7 @@ function Playlist({
       })}
 
       <h2>All Songs</h2>
+
       <MusicList
         songs={songs}
         onPlay={onPlay}

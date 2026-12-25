@@ -2,35 +2,54 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
+const API_URL = "http://localhost:5000";
+
 function Login({ onLogin }) {
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
-
-    const savedEmail = localStorage.getItem("tunewaveEmail");
-    const savedPassword = localStorage.getItem("tunewavePassword");
 
     const enteredEmail = email.trim().toLowerCase();
 
-    if (
-      savedEmail &&
-      savedPassword &&
-      enteredEmail === savedEmail.trim().toLowerCase() &&
-      password === savedPassword
-    ) {
-      // Update authentication state
-      if (onLogin) {
-        onLogin();
-      }
+    try {
+      setLoading(true);
 
-      // Open Home after successful login
-      navigate("/home", { replace: true });
-    } else {
-      alert("Invalid email or password. Please sign up first.");
+      const response = await fetch(`${API_URL}/api/login`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify({
+          email: enteredEmail,
+          password: password,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        if (onLogin) {
+          onLogin();
+        }
+
+        alert("Login successful! Welcome to TuneWave.");
+        navigate("/home", { replace: true });
+      } else {
+        alert(
+          data.message || data.error || "Invalid email or password."
+        );
+      }
+    } catch (error) {
+      console.error("Login error:", error);
+      alert("Unable to connect to the server. Please try again.");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -59,7 +78,15 @@ function Login({ onLogin }) {
           required
         />
 
-        <button type="submit">Login</button>
+        <div style={{ textAlign: "right", marginBottom: "15px" }}>
+          <Link to="/forgot-password">
+            Forgot Password?
+          </Link>
+        </div>
+
+        <button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Login"}
+        </button>
 
         <p>
           Don't have an account?{" "}

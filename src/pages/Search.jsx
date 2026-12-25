@@ -1,14 +1,20 @@
 
 import { useState } from "react";
-import MusicList from "../components/MusicList";
+import MusicList from "../components/MusicList.jsx";
 
-function Search({ songs, onPlay }) {
+function Search({
+  songs = [],
+  onPlay,
+  favorites = [],
+  onFavorite,
+  onAddToPlaylist,
+}) {
   const [query, setQuery] = useState("");
 
   const results = songs.filter((song) =>
-    `${song.title} ${song.artist}`
+    `${song.title || ""} ${song.artist || ""}`
       .toLowerCase()
-      .includes(query.toLowerCase())
+      .includes(query.trim().toLowerCase())
   );
 
   return (
@@ -23,7 +29,23 @@ function Search({ songs, onPlay }) {
         onChange={(e) => setQuery(e.target.value)}
       />
 
-      <MusicList songs={results} onPlay={onPlay} />
+      {query.trim() !== "" && (
+        <p>
+          {results.length} result(s) found
+        </p>
+      )}
+
+      {results.length > 0 ? (
+        <MusicList
+          songs={results}
+          onPlay={onPlay}
+          favorites={favorites}
+          onFavorite={onFavorite}
+          onAddToPlaylist={onAddToPlaylist}
+        />
+      ) : (
+        <p>No songs found. Try another song or artist.</p>
+      )}
     </div>
   );
 }
